@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CARDIO AI Phase 1 Training Data - Preview</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #5DADE2;
+            --secondary-color: #1B4F72;
+            --success-color: #27AE60;
+            --danger-color: #E74C3C;
+            --warning-color: #F39C12;
+            --info-color: #85C1E9;
+            --dark-color: #1B4F72;
+            --light-color: #EBF5FB;
+            --border-color: #AED6F1;
+            --shadow: 0 2px 8px rgba(29,79,114,0.15);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: var(--dark-color);
+            background-color: #F0F8FF;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #5DADE2, #1B4F72);
+            color: white;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            font-size: 1rem;
+            opacity: 0.95;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            border-left: 4px solid var(--primary-color);
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #6c757d;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--dark-color);
+        }
+
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .card-header {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--border-color);
+            color: var(--dark-color);
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+
+        .search-box, .filter-select {
+            flex: 1;
+            min-width: 200px;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 0.95rem;
+        }
+
+        .search-box:focus, .filter-select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(93, 173, 226, 0.1);
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #3498DB;
+        }
+
+        .btn-secondary {
+            background: #5D6D7E;
+            color: white;
+        }
+
+        .patient-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .patient-card {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.5rem;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .patient-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            transform: translateY(-2px);
+        }
+
+        .patient-id {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--dark-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .condition-badge {
+            display: inline-block;
+            padding: 0.35rem 0.7rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 0.75rem;
+        }
+
+        .badge-scad {
+            background: #FFF5F5;
+            color: #E74C3C;
+            border: 1px solid #E74C3C;
+        }
+
+        .badge-takotsubo {
+            background: #FFF9E5;
+            color: #F39C12;
+            border: 1px solid #F39C12;
+        }
+
+        .badge-preeclampsia {
+            background: #FFE5E5;
+            color: #C0392B;
+            border: 1px solid #C0392B;
+        }
+
+        .badge-ppcm {
+            background: #FFF0F0;
+            color: #E74C3C;
+            border: 1px solid #E74C3C;
+        }
+
+        .badge-cmd {
+            background: #E8F8F5;
+            color: #16A085;
+            border: 1px solid #16A085;
+        }
+
+        .badge-fmd {
+            background: #F0FAFF;
+            color: #3498DB;
+            border: 1px solid #3498DB;
+        }
+
+        .badge-healthy {
+            background: #F0FFF4;
+            color: #27AE60;
+            border: 1px solid #27AE60;
+        }
+
+        .patient-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            margin-top: 1rem;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .info-label {
+            color: #6c757d;
+        }
+
+        .info-value {
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+
+        .risk-score {
+            margin-top: 1rem;
+            padding: 0.75rem;
+            background: var(--light-color);
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .risk-score-label {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-bottom: 0.25rem;
+        }
+
+        .risk-score-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .risk-low { color: var(--success-color); }
+        .risk-moderate { color: var(--warning-color); }
+        .risk-high { color: var(--danger-color); }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            overflow-y: auto;
+            padding: 2rem;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 8px;
+            padding: 2rem;
+            max-width: 900px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: var(--dark-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-close {
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #6c757d;
+        }
+
+        .detail-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .detail-section h3 {
+            color: var(--dark-color);
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+
+        .detail-item {
+            padding: 0.75rem;
+            background: var(--light-color);
+            border-radius: 6px;
+        }
+
+        .detail-label {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-bottom: 0.25rem;
+        }
+
+        .detail-value {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        th, td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background: var(--light-color);
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+
+        .chart-container {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: white;
+            border-radius: 8px;
+        }
+
+        .bar {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .bar-label {
+            width: 150px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .bar-container {
+            flex: 1;
+            height: 30px;
+            background: var(--light-color);
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 0.5rem;
+            color: white;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: width 0.6s ease;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .tab {
+            padding: 0.75rem 1.5rem;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #6c757d;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .patient-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+
+            .search-box, .filter-select {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div style="display: flex; align-items: center; gap: 1.5rem;">
+            <svg width="60" height="60" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                <ellipse cx="100" cy="100" rx="70" ry="30" fill="none" stroke="white" stroke-width="6" transform="rotate(0 100 100)"/>
+                <ellipse cx="100" cy="100" rx="70" ry="30" fill="none" stroke="white" stroke-width="6" transform="rotate(60 100 100)"/>
+                <ellipse cx="100" cy="100" rx="70" ry="30" fill="none" stroke="white" stroke-width="6" transform="rotate(120 100 100)"/>
+                <path d="M100 85 C100 75, 90 70, 85 75 C80 80, 80 85, 85 90 L100 105 L115 90 C120 85, 120 80, 115 75 C110 70, 100 75, 100 85 Z" fill="#E74C3C"/>
+            </svg>
+            <div>
+                <h1>CARDIO AI Phase 1 Training Data</h1>
+                <p>Synthetic Dataset for Women's Cardiovascular Disease Detection</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Statistics Dashboard -->
+        <div class="stats-grid" id="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Total Patients</div>
+                <div class="stat-value" id="total-patients">6</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Training Cohort</div>
+                <div class="stat-value" id="training-count">5</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Validation Cohort</div>
+                <div class="stat-value" id="validation-count">1</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Conditions</div>
+                <div class="stat-value" id="condition-count">6</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Average Age</div>
+                <div class="stat-value" id="avg-age">39</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Average Risk Score</div>
+                <div class="stat-value" id="avg-risk">55</div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="card">
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('patients')">📊 Patient Data</button>
+                <button class="tab" onclick="switchTab('analytics')">📈 Analytics</button>
+                <button class="tab" onclick="switchTab('distribution')">📉 Distribution</button>
+            </div>
+
+            <!-- Patients Tab -->
+            <div id="patients-tab" class="tab-content active">
+                <!-- Controls -->
+                <div class="controls">
+                    <input type="text" class="search-box" id="search-box" placeholder="🔍 Search by patient ID, condition, or age...">
+                    <select class="filter-select" id="condition-filter">
+                        <option value="">All Conditions</option>
+                        <option value="scad">SCAD</option>
+                        <option value="takotsubo">Takotsubo</option>
+                        <option value="preeclampsia_cvd">Preeclampsia CVD</option>
+                        <option value="ppcm">PPCM</option>
+                        <option value="cmd">CMD</option>
+                        <option value="fmd">FMD</option>
+                        <option value="healthy_control">Healthy Control</option>
+                    </select>
+                    <select class="filter-select" id="cohort-filter">
+                        <option value="">All Cohorts</option>
+                        <option value="training">Training</option>
+                        <option value="validation">Validation</option>
+                    </select>
+                    <button class="btn btn-secondary" onclick="resetFilters()">🔄 Reset</button>
+                </div>
+
+                <!-- Patient Cards -->
+                <div class="patient-grid" id="patient-grid">
+                    <!-- Patients will be dynamically inserted here -->
+                </div>
+            </div>
+
+            <!-- Analytics Tab -->
+            <div id="analytics-tab" class="tab-content">
+                <div class="card-header">Condition Distribution</div>
+                <div class="chart-container" id="condition-chart"></div>
+
+                <div class="card-header" style="margin-top: 2rem;">Risk Score by Condition</div>
+                <div class="chart-container" id="risk-chart"></div>
+            </div>
+
+            <!-- Distribution Tab -->
+            <div id="distribution-tab" class="tab-content">
+                <div class="card-header">Demographic Distribution</div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Metric</th>
+                            <th>Value</th>
+                        </tr>
+                    </thead>
+                    <tbody id="demographics-table"></tbody>
+                </table>
+
+                <div class="card-header" style="margin-top: 2rem;">Clinical Parameters Summary</div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Parameter</th>
+                            <th>Mean</th>
+                            <th>Range</th>
+                        </tr>
+                    </thead>
+                    <tbody id="clinical-table"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Patient Detail Modal -->
+    <div id="patient-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span id="modal-title">Patient Details</span>
+                <span class="modal-close" onclick="closeModal()">&times;</span>
+            </div>
+            <div id="modal-body">
+                <!-- Patient details will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Patient Data (First 6 patients from training set)
+        const patientData = [
+            {
+                patient_id: "TRAIN_001",
+                cohort: "training",
+                demographics: {
+                    age: 35,
+                    race: "Caucasian",
+                    ethnicity: "Non-Hispanic",
+                    bmi: 29.5,
+                    height_cm: 165,
+                    weight_kg: 80.3
+                },
+                reproductive_history: {
+                    gravida: 2,
+                    para: 1,
+                    currently_pregnant: true,
+                    gestational_age_weeks: 28,
+                    previous_preeclampsia: true,
+                    menopausal_status: "premenopausal"
+                },
+                vital_signs: {
+                    systolic_bp: 165,
+                    diastolic_bp: 105,
+                    heart_rate: 82,
+                    oxygen_saturation: 97
+                },
+                laboratory_values: {
+                    troponin_i_ng_ml: 0.03,
+                    bnp_pg_ml: 180,
+                    crp_mg_l: 3.2,
+                    creatinine_mg_dl: 1.1,
+                    urine_protein_creatinine_ratio: 0.8,
+                    platelet_count_k_ul: 145,
+                    total_cholesterol_mg_dl: 215,
+                    ldl_mg_dl: 135,
+                    hdl_mg_dl: 48
+                },
+                cardiovascular_risk_factors: {
+                    hypertension: true,
+                    diabetes: false,
+                    hyperlipidemia: true,
+                    current_smoker: false
+                },
+                ml_labels: {
+                    condition: "preeclampsia_cvd",
+                    severity: "severe",
+                    risk_score: 68,
+                    one_year_risk_percent: 8.3,
+                    ten_year_risk_percent: 24.2
+                }
+            },
+            {
+                patient_id: "TRAIN_002",
+                cohort: "training",
+                demographics: {
+                    age: 42,
+                    race: "Hispanic",
+                    ethnicity: "Hispanic",
+                    bmi: 31.2,
+                    height_cm: 160,
+                    weight_kg: 79.8
+                },
+                reproductive_history: {
+                    gravida: 0,
+                    para: 0,
+                    currently_pregnant: false,
+                    menopausal_status: "perimenopausal"
+                },
+                vital_signs: {
+                    systolic_bp: 138,
+                    diastolic_bp: 88,
+                    heart_rate: 76,
+                    oxygen_saturation: 98
+                },
+                laboratory_values: {
+                    troponin_i_ng_ml: 0.18,
+                    bnp_pg_ml: 420,
+                    crp_mg_l: 2.1,
+                    creatinine_mg_dl: 0.9,
+                    total_cholesterol_mg_dl: 198,
+                    ldl_mg_dl: 118,
+                    hdl_mg_dl: 52
+                },
+                cardiovascular_risk_factors: {
+                    hypertension: true,
+                    diabetes: false,
+                    hyperlipidemia: false,
+                    current_smoker: false
+                },
+                ml_labels: {
+                    condition: "takotsubo",
+                    severity: "moderate",
+                    risk_score: 52,
+                    one_year_risk_percent: 5.2,
+                    ten_year_risk_percent: 18.4
+                }
+            },
+            {
+                patient_id: "TRAIN_003",
+                cohort: "training",
+                demographics: {
+                    age: 38,
+                    race: "Caucasian",
+                    ethnicity: "Non-Hispanic",
+                    bmi: 23.5,
+                    height_cm: 168,
+                    weight_kg: 66.3
+                },
+                reproductive_history: {
+                    gravida: 1,
+                    para: 0,
+                    currently_pregnant: false,
+                    postpartum: true,
+                    postpartum_weeks: 8,
+                    menopausal_status: "premenopausal"
+                },
+                vital_signs: {
+                    systolic_bp: 125,
+                    diastolic_bp: 78,
+                    heart_rate: 92,
+                    oxygen_saturation: 94
+                },
+                laboratory_values: {
+                    troponin_i_ng_ml: 0.08,
+                    bnp_pg_ml: 1850,
+                    crp_mg_l: 1.8,
+                    creatinine_mg_dl: 0.8,
+                    total_cholesterol_mg_dl: 185,
+                    ldl_mg_dl: 108,
+                    hdl_mg_dl: 58
+                },
+                cardiovascular_risk_factors: {
+                    hypertension: false,
+                    diabetes: false,
+                    hyperlipidemia: false,
+                    current_smoker: false
+                },
+                ml_labels: {
+                    condition: "ppcm",
+                    severity: "severe",
+                    risk_score: 72,
+                    one_year_risk_percent: 12.5,
+                    ten_year_risk_percent: 35.8
+                }
+            },
+            {
+                patient_id: "TRAIN_004",
+                cohort: "training",
+                demographics: {
+                    age: 45,
+                    race: "Caucasian",
+                    ethnicity: "Non-Hispanic",
+                    bmi: 26.8,
+                    height_cm: 163,
+                    weight_kg: 71.2
+                },
+                reproductive_history: {
+                    gravida: 3,
+                    para: 3,
+                    currently_pregnant: false,
+                    menopausal_status: "premenopausal"
+                },
+                vital_signs: {
+                    systolic_bp: 142,
+                    diastolic_bp: 86,
+                    heart_rate: 72,
+                    oxygen_saturation: 98
+                },
+                laboratory_values: {
+                    troponin_i_ng_ml: 0.02,
+                    bnp_pg_ml: 85,
+                    crp_mg_l: 2.8,
+                    creatinine_mg_dl: 0.9,
+                    total_cholesterol_mg_dl: 210,
+                    ldl_mg_dl: 128,
+                    hdl_mg_dl: 55
+                },
+                cardiovascular_risk_factors: {
+                    hypertension: true,
+                    diabetes: false,
+                    hyperlipidemia: true,
+                    current_smoker: false
+                },
+                ml_labels: {
+                    condition: "cmd",
+                    severity: "moderate",
+                    risk_score: 45,
+                    one_year_risk_percent: 3.8,
+                    ten_year_risk_percent: 16.5
+                }
+            },
+            {
+                patient_id: "TRAIN_005",
+                cohort: "training",
+                demographics: {
+                    age: 34,
+                    race: "Caucasian",
+                    ethnicity: "Non-Hispanic",
+                    bmi: 22.1,
+                    height_cm: 170,
+                    weight_kg: 63.8
+                },
+                reproductive_history: {
+                    gravida: 1,
+                    para: 0,
+                    currently_pregnant: true,
+                    gestational_age_weeks: 32,
+                    menopausal_status: "premenopausal"
+                },
+                vital_signs: {
+                    systolic_bp: 118,
+                    diastolic_bp: 72,
+                    heart_rate: 88,
+                    oxygen_saturation: 98
+                },
+                laboratory_values: {
+                    troponin_i_ng_ml: 1.85,
+                    bnp_pg_ml: 145,
+                    crp_mg_l: 1.2,
+                    creatinine_mg_dl: 0.8,
+                    total_cholesterol_mg_dl: 165,
+                    ldl_mg_dl: 95,
+                    hdl_mg_dl: 62
+                },
+                cardiovascular_risk_factors: {
+                    hypertension: false,
+                    diabetes: false,
+                    hyperlipidemia: false,
+                    current_smoker: false
+                },
+                ml_labels: {
+                    condition: "scad",
+                    severity: "severe",
+                    risk_score: 78,
+                    one_year_risk_percent: 15.2,
+                    ten_year_risk_percent: 42.3
+                }
+            },
+            {
+                patient_id: "VAL_001",
+                cohort: "validation",
+                demographics: {
+                    age: 52,
+                    race: "African American",
+                    ethnicity: "Non-Hispanic",
+                    bmi: 28.4,
+                    height_cm: 162,
+                    weight_kg: 74.5
+                },
+                reproductive_history: {
+                    gravida: 0,
+                    para: 0,
+                    currently_pregnant: false,
+                    menopausal_status: "postmenopausal"
+                },
+                vital_signs: {
+                    systolic_bp: 132,
+                    diastolic_bp: 82,
+                    heart_rate: 68,
+                    oxygen_saturation: 99
+                },
+                laboratory_values: {
+                    troponin_i_ng_ml: 0.01,
+                    bnp_pg_ml: 42,
+                    crp_mg_l: 1.5,
+                    creatinine_mg_dl: 0.9,
+                    total_cholesterol_mg_dl: 195,
+                    ldl_mg_dl: 115,
+                    hdl_mg_dl: 58
+                },
+                cardiovascular_risk_factors: {
+                    hypertension: true,
+                    diabetes: false,
+                    hyperlipidemia: false,
+                    current_smoker: false
+                },
+                ml_labels: {
+                    condition: "healthy_control",
+                    severity: "none",
+                    risk_score: 18,
+                    one_year_risk_percent: 0.5,
+                    ten_year_risk_percent: 6.2
+                }
+            }
+        ];
+
+        // Condition name mapping
+        const conditionNames = {
+            scad: "SCAD",
+            takotsubo: "Takotsubo Cardiomyopathy",
+            preeclampsia_cvd: "Preeclampsia-Related CVD",
+            ppcm: "Peripartum Cardiomyopathy",
+            cmd: "Coronary Microvascular Disease",
+            fmd: "Fibromuscular Dysplasia",
+            healthy_control: "Healthy Control"
+        };
+
+        // Initialize
+        function init() {
+            updateStats();
+            renderPatients(patientData);
+            renderAnalytics();
+            renderDistribution();
+            
+            // Add event listeners
+            document.getElementById('search-box').addEventListener('input', filterPatients);
+            document.getElementById('condition-filter').addEventListener('change', filterPatients);
+            document.getElementById('cohort-filter').addEventListener('change', filterPatients);
+        }
+
+        // Update statistics
+        function updateStats() {
+            const trainingCount = patientData.filter(p => p.cohort === 'training').length;
+            const validationCount = patientData.filter(p => p.cohort === 'validation').length;
+            const conditions = new Set(patientData.map(p => p.ml_labels.condition));
+            const avgAge = Math.round(patientData.reduce((sum, p) => sum + p.demographics.age, 0) / patientData.length);
+            const avgRisk = Math.round(patientData.reduce((sum, p) => sum + p.ml_labels.risk_score, 0) / patientData.length);
+
+            document.getElementById('total-patients').textContent = patientData.length;
+            document.getElementById('training-count').textContent = trainingCount;
+            document.getElementById('validation-count').textContent = validationCount;
+            document.getElementById('condition-count').textContent = conditions.size;
+            document.getElementById('avg-age').textContent = avgAge;
+            document.getElementById('avg-risk').textContent = avgRisk;
+        }
+
+        // Render patient cards
+        function renderPatients(patients) {
+            const grid = document.getElementById('patient-grid');
+            grid.innerHTML = '';
+
+            if (patients.length === 0) {
+                grid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; padding: 2rem; color: #6c757d;">No patients found matching your filters.</p>';
+                return;
+            }
+
+            patients.forEach(patient => {
+                const card = document.createElement('div');
+                card.className = 'patient-card';
+                card.onclick = () => showPatientDetail(patient);
+
+                const conditionClass = `badge-${patient.ml_labels.condition.replace('_', '-')}`;
+                const riskClass = patient.ml_labels.risk_score < 30 ? 'risk-low' : 
+                                 patient.ml_labels.risk_score < 60 ? 'risk-moderate' : 'risk-high';
+
+                card.innerHTML = `
+                    <div class="patient-id">${patient.patient_id}</div>
+                    <span class="condition-badge ${conditionClass}">${conditionNames[patient.ml_labels.condition]}</span>
+                    
+                    <div class="patient-info">
+                        <div class="info-item">
+                            <span class="info-label">Age:</span>
+                            <span class="info-value">${patient.demographics.age} years</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Race:</span>
+                            <span class="info-value">${patient.demographics.race}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">BMI:</span>
+                            <span class="info-value">${patient.demographics.bmi}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Cohort:</span>
+                            <span class="info-value">${patient.cohort.charAt(0).toUpperCase() + patient.cohort.slice(1)}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">BP:</span>
+                            <span class="info-value">${patient.vital_signs.systolic_bp}/${patient.vital_signs.diastolic_bp}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Severity:</span>
+                            <span class="info-value">${patient.ml_labels.severity}</span>
+                        </div>
+                    </div>
+
+                    <div class="risk-score">
+                        <div class="risk-score-label">Risk Score</div>
+                        <div class="risk-score-value ${riskClass}">${patient.ml_labels.risk_score}/100</div>
+                    </div>
+                `;
+
+                grid.appendChild(card);
+            });
+        }
+
+        // Filter patients
+        function filterPatients() {
+            const searchTerm = document.getElementById('search-box').value.toLowerCase();
+            const conditionFilter = document.getElementById('condition-filter').value;
+            const cohortFilter = document.getElementById('cohort-filter').value;
+
+            const filtered = patientData.filter(patient => {
+                const matchesSearch = !searchTerm || 
+                    patient.patient_id.toLowerCase().includes(searchTerm) ||
+                    conditionNames[patient.ml_labels.condition].toLowerCase().includes(searchTerm) ||
+                    patient.demographics.age.toString().includes(searchTerm);
+
+                const matchesCondition = !conditionFilter || patient.ml_labels.condition === conditionFilter;
+                const matchesCohort = !cohortFilter || patient.cohort === cohortFilter;
+
+                return matchesSearch && matchesCondition && matchesCohort;
+            });
+
+            renderPatients(filtered);
+        }
+
+        // Reset filters
+        function resetFilters() {
+            document.getElementById('search-box').value = '';
+            document.getElementById('condition-filter').value = '';
+            document.getElementById('cohort-filter').value = '';
+            renderPatients(patientData);
+        }
+
+        // Show patient detail modal
+        function showPatientDetail(patient) {
+            const modal = document.getElementById('patient-modal');
+            const title = document.getElementById('modal-title');
+            const body = document.getElementById('modal-body');
+
+            title.textContent = `${patient.patient_id} - ${conditionNames[patient.ml_labels.condition]}`;
+
+            body.innerHTML = `
+                <div class="detail-section">
+                    <h3>Demographics</h3>
+                    <div class="detail-grid">
+                        <div class="detail-item">
+                            <div class="detail-label">Age</div>
+                            <div class="detail-value">${patient.demographics.age} years</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Race</div>
+                            <div class="detail-value">${patient.demographics.race}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Ethnicity</div>
+                            <div class="detail-value">${patient.demographics.ethnicity}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">BMI</div>
+                            <div class="detail-value">${patient.demographics.bmi} kg/m²</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <h3>Vital Signs</h3>
+                    <div class="detail-grid">
+                        <div class="detail-item">
+                            <div class="detail-label">Blood Pressure</div>
+                            <div class="detail-value">${patient.vital_signs.systolic_bp}/${patient.vital_signs.diastolic_bp} mmHg</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Heart Rate</div>
+                            <div class="detail-value">${patient.vital_signs.heart_rate} bpm</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">SpO2</div>
+                            <div class="detail-value">${patient.vital_signs.oxygen_saturation}%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <h3>Laboratory Values</h3>
+                    <div class="detail-grid">
+                        <div class="detail-item">
+                            <div class="detail-label">Troponin I</div>
+                            <div class="detail-value">${patient.laboratory_values.troponin_i_ng_ml} ng/mL</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">BNP</div>
+                            <div class="detail-value">${patient.laboratory_values.bnp_pg_ml} pg/mL</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">CRP</div>
+                            <div class="detail-value">${patient.laboratory_values.crp_mg_l} mg/L</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Creatinine</div>
+                            <div class="detail-value">${patient.laboratory_values.creatinine_mg_dl} mg/dL</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Total Cholesterol</div>
+                            <div class="detail-value">${patient.laboratory_values.total_cholesterol_mg_dl} mg/dL</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">LDL</div>
+                            <div class="detail-value">${patient.laboratory_values.ldl_mg_dl} mg/dL</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <h3>Risk Assessment</h3>
+                    <div class="detail-grid">
+                        <div class="detail-item">
+                            <div class="detail-label">Condition</div>
+                            <div class="detail-value">${conditionNames[patient.ml_labels.condition]}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Severity</div>
+                            <div class="detail-value">${patient.ml_labels.severity}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Risk Score</div>
+                            <div class="detail-value">${patient.ml_labels.risk_score}/100</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">1-Year Risk</div>
+                            <div class="detail-value">${patient.ml_labels.one_year_risk_percent}%</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">10-Year Risk</div>
+                            <div class="detail-value">${patient.ml_labels.ten_year_risk_percent}%</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            modal.classList.add('active');
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('patient-modal').classList.remove('active');
+        }
+
+        // Switch tabs
+        function switchTab(tabName) {
+            // Update tab buttons
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // Update tab content
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+        }
+
+        // Render analytics
+        function renderAnalytics() {
+            // Condition distribution
+            const conditionCounts = {};
+            patientData.forEach(p => {
+                const condition = p.ml_labels.condition;
+                conditionCounts[condition] = (conditionCounts[condition] || 0) + 1;
+            });
+
+            const conditionChart = document.getElementById('condition-chart');
+            conditionChart.innerHTML = '';
+            Object.entries(conditionCounts).forEach(([condition, count]) => {
+                const percentage = (count / patientData.length * 100).toFixed(1);
+                conditionChart.innerHTML += `
+                    <div class="bar">
+                        <div class="bar-label">${conditionNames[condition]}</div>
+                        <div class="bar-container">
+                            <div class="bar-fill" style="width: ${percentage}%">${count} (${percentage}%)</div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // Risk scores by condition
+            const riskByCondition = {};
+            patientData.forEach(p => {
+                const condition = p.ml_labels.condition;
+                if (!riskByCondition[condition]) riskByCondition[condition] = [];
+                riskByCondition[condition].push(p.ml_labels.risk_score);
+            });
+
+            const riskChart = document.getElementById('risk-chart');
+            riskChart.innerHTML = '';
+            Object.entries(riskByCondition).forEach(([condition, scores]) => {
+                const avgScore = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
+                riskChart.innerHTML += `
+                    <div class="bar">
+                        <div class="bar-label">${conditionNames[condition]}</div>
+                        <div class="bar-container">
+                            <div class="bar-fill" style="width: ${avgScore}%">${avgScore}</div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // Render distribution
+        function renderDistribution() {
+            // Demographics
+            const raceCounts = {};
+            let totalAge = 0, totalBMI = 0;
+            
+            patientData.forEach(p => {
+                raceCounts[p.demographics.race] = (raceCounts[p.demographics.race] || 0) + 1;
+                totalAge += p.demographics.age;
+                totalBMI += p.demographics.bmi;
+            });
+
+            const avgAge = (totalAge / patientData.length).toFixed(1);
+            const avgBMI = (totalBMI / patientData.length).toFixed(1);
+
+            const demographicsTable = document.getElementById('demographics-table');
+            demographicsTable.innerHTML = `
+                <tr><td>Average Age</td><td>${avgAge} years</td></tr>
+                <tr><td>Average BMI</td><td>${avgBMI} kg/m²</td></tr>
+                <tr><td>Age Range</td><td>${Math.min(...patientData.map(p => p.demographics.age))} - ${Math.max(...patientData.map(p => p.demographics.age))} years</td></tr>
+                ${Object.entries(raceCounts).map(([race, count]) => 
+                    `<tr><td>${race}</td><td>${count} (${(count/patientData.length*100).toFixed(1)}%)</td></tr>`
+                ).join('')}
+            `;
+
+            // Clinical parameters
+            const avgBP = Math.round(patientData.reduce((sum, p) => sum + p.vital_signs.systolic_bp, 0) / patientData.length);
+            const avgTrop = (patientData.reduce((sum, p) => sum + p.laboratory_values.troponin_i_ng_ml, 0) / patientData.length).toFixed(2);
+            const avgBNP = Math.round(patientData.reduce((sum, p) => sum + p.laboratory_values.bnp_pg_ml, 0) / patientData.length);
+
+            const clinicalTable = document.getElementById('clinical-table');
+            clinicalTable.innerHTML = `
+                <tr>
+                    <td>Systolic BP</td>
+                    <td>${avgBP} mmHg</td>
+                    <td>${Math.min(...patientData.map(p => p.vital_signs.systolic_bp))} - ${Math.max(...patientData.map(p => p.vital_signs.systolic_bp))} mmHg</td>
+                </tr>
+                <tr>
+                    <td>Troponin I</td>
+                    <td>${avgTrop} ng/mL</td>
+                    <td>${Math.min(...patientData.map(p => p.laboratory_values.troponin_i_ng_ml)).toFixed(2)} - ${Math.max(...patientData.map(p => p.laboratory_values.troponin_i_ng_ml)).toFixed(2)} ng/mL</td>
+                </tr>
+                <tr>
+                    <td>BNP</td>
+                    <td>${avgBNP} pg/mL</td>
+                    <td>${Math.min(...patientData.map(p => p.laboratory_values.bnp_pg_ml))} - ${Math.max(...patientData.map(p => p.laboratory_values.bnp_pg_ml))} pg/mL</td>
+                </tr>
+            `;
+        }
+
+        // Close modal on outside click
+        window.onclick = function(event) {
+            const modal = document.getElementById('patient-modal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+
+        // Initialize on load
+        window.onload = init;
+    </script>
+</body>
+</html>
